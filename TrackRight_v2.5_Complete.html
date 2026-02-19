@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackRight v2.5 - Complete Demo</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #e0e6ed;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5f8d 100%);
+            padding: 20px 30px;
+            border-bottom: 2px solid rgba(0, 164, 189, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .header-left p {
+            font-size: 12px;
+            color: #b0c4de;
+            opacity: 0.9;
+        }
+
+        .voice-badge {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 4px 10px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .surveillance-time {
+            font-size: 13px;
+            color: #b0c4de;
+        }
+
+        .surveillance-time strong {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar - Case Info */
+        .case-panel {
+            width: 280px;
+            background: rgba(15, 20, 35, 0.95);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .case-header {
+            padding: 20px;
+            border-bottom: 2px solid rgba(0, 164, 189, 0.3);
+        }
+
+        .case-number {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #00a4bd;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .case-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .case-status {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(0, 164, 189, 0.2);
+            color: #00d4ff;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .case-sections {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .info-section {
+            margin-bottom: 20px;
+        }
+
+        .info-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #8896a8;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 13px;
+            color: #e0e6ed;
+            line-height: 1.5;
+        }
+
+        .location-item {
+            background: rgba(0, 164, 189, 0.1);
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            border-left: 3px solid #00a4bd;
+            font-size: 12px;
+        }
+
+        .pattern-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 12px;
+            color: #b0c4de;
+        }
+
+        .pattern-day {
+            color: #00d4ff;
+            font-weight: 600;
+            margin-right: 8px;
+            min-width: 45px;
+            font-size: 11px;
+        }
+
+        .info-box {
+            background: rgba(0, 164, 189, 0.1);
+            border: 1px solid rgba(0, 164, 189, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-box h3 {
+            font-size: 11px;
+            color: #00d4ff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .info-box p {
+            font-size: 11px;
+            color: #b0c4de;
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        /* Center - Map & AR View */
+        .map-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(20, 25, 45, 0.8);
+            position: relative;
+        }
+
+        .map-tabs {
+            display: flex;
+            background: rgba(15, 20, 35, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .map-tab {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: #8896a8;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .map-tab:hover {
+            color: #b0c4de;
+            background: rgba(0, 164, 189, 0.05);
+        }
+
+        .map-tab.active {
+            color: #00d4ff;
+            background: rgba(0, 164, 189, 0.1);
+            border-bottom-color: #00a4bd;
+        }
+
+        .map-view {
+            flex: 1;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .ar-view {
+            display: none;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1f3a 0%, #0a0e27 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ar-view.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ar-overlay {
+            position: relative;
+            width: 90%;
+            max-width: 600px;
+            aspect-ratio: 16/9;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 164, 189, 0.4);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .ar-vehicle-lock {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 120px;
+            border: 3px solid #00ff88;
+            border-radius: 8px;
+            animation: lockPulse 2s infinite;
+        }
+
+        @keyframes lockPulse {
+            0%, 100% { border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+            50% { border-color: #00d4ff; box-shadow: 0 0 30px rgba(0, 212, 255, 0.5); }
+        }
+
+        .ar-vehicle-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 164, 189, 0.9);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #ffffff;
+        }
+
+        .ar-vehicle-info strong {
+            display: block;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .ar-distance-meter {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 20, 35, 0.95);
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 164, 189, 0.3);
+            text-align: center;
+        }
+
+        .ar-distance-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #00ff88;
+            margin-bottom: 4px;
+        }
+
+        .ar-distance-label {
+            font-size: 12px;
+            color: #8896a8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ar-distance-status {
+            margin-top: 8px;
+            padding: 4px 12px;
+            background: rgba(0, 255, 136, 0.2);
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #00ff88;
+        }
+
+        /* Surveillance Status Panel */
+        .status-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 20, 35, 0.95);
+            border: 1px solid rgba(0, 164, 189, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 200px;
+            z-index: 1000;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-label {
+            font-size: 11px;
+            color: #8896a8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-value {
+            font-size: 14px;
+            color: #e0e6ed;
+            font-weight: 600;
+        }
+
+        /* Timeline Panel */
+        .timeline-panel {
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .timeline-panel.active {
+            display: flex;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 24px;
+            bottom: -20px;
+            width: 2px;
+            background: rgba(0, 164, 189, 0.2);
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-dot {
+            width: 16px;
+            height: 16px;
+            background: #00a4bd;
+            border-radius: 50%;
+            margin-top: 4px;
+            flex-shrink: 0;
+            border: 3px solid rgba(15, 20, 35, 0.95);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-time {
+            font-size: 11px;
+            color: #8896a8;
+            margin-bottom: 4px;
+        }
+
+        .timeline-event {
+            font-size: 13px;
+            color: #e0e6ed;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .timeline-details {
+            font-size: 12px;
+            color: #b0c4de;
+        }
+
+        /* Right Sidebar - Chat */
+        .chat-panel {
+            width: 400px;
+            background: rgba(15, 20, 35, 0.95);
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px 20px;
+            background: rgba(20, 25, 45, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-header h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 90%;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .message.ai .message-avatar {
+            background: linear-gradient(135deg, #00a4bd 0%, #00d4ff 100%);
+            color: #ffffff;
+        }
+
+        .message.user .message-avatar {
+            background: rgba(100, 120, 150, 0.3);
+            color: #b0c4de;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .user-message-box {
+            background: rgba(0, 164, 189, 0.15);
+            border: 1px solid rgba(0, 164, 189, 0.3);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #e0e6ed;
+        }
+
+        /* Voice Response Phases */
+        .voice-response {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .response-phase {
+            background: rgba(30, 40, 60, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .response-phase.immediate {
+            border-left: 3px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .response-phase.brief {
+            border-left: 3px solid #4dabf7;
+            background: rgba(77, 171, 247, 0.1);
+        }
+
+        .response-phase.continuous {
+            border-left: 3px solid #51cf66;
+            background: rgba(81, 207, 102, 0.1);
+        }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .phase-icon {
+            font-size: 14px;
+        }
+
+        .phase-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #8896a8;
+        }
+
+        .phase-timing {
+            margin-left: auto;
+            font-size: 9px;
+            padding: 2px 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            color: #b0c4de;
+        }
+
+        .phase-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #e0e6ed;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: #8896a8;
+            margin-top: 6px;
+        }
+
+        .chat-input-area {
+            padding: 16px 20px;
+            background: rgba(10, 15, 25, 0.9);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .scenario-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .scenario-btn {
+            padding: 6px 12px;
+            background: rgba(0, 164, 189, 0.15);
+            border: 1px solid rgba(0, 164, 189, 0.3);
+            border-radius: 16px;
+            color: #00d4ff;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            background: rgba(0, 164, 189, 0.25);
+            border-color: rgba(0, 164, 189, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(30, 40, 60, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #e0e6ed;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .chat-input:focus {
+            border-color: rgba(0, 164, 189, 0.5);
+            background: rgba(30, 40, 60, 0.8);
+        }
+
+        .chat-input::placeholder {
+            color: #6a7a90;
+        }
+
+        .send-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #00a4bd 0%, #00d4ff 100%);
+            border: none;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 164, 189, 0.4);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            background: rgba(30, 40, 60, 0.6);
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #00a4bd;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            30% {
+                transform: translateY(-8px);
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 20, 35, 0.5);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 164, 189, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 164, 189, 0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .case-panel {
+                width: 240px;
+            }
+
+            .chat-panel {
+                width: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <h1>🎯 TrackRight v2.5</h1>
+                <p>AI Surveillance Assistant - Complete Demo <span class="voice-badge">🎤 Voice-Optimized</span></p>
+            </div>
+            <div class="header-right">
+                <div class="status-badge">
+                    <span class="status-indicator"></span>
+                    <span>System Active</span>
+                </div>
+                <div class="surveillance-time">
+                    <strong id="duration">00:00:00</strong> elapsed
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Sidebar - Case Info -->
+            <div class="case-panel">
+                <div class="case-header">
+                    <div class="case-number">Case #12345</div>
+                    <div class="case-title">Marital Infidelity Investigation</div>
+                    <span class="case-status">Active Surveillance</span>
+                </div>
+
+                <div class="case-sections">
+                    <div class="info-section">
+                        <div class="info-label">Subject</div>
+                        <div class="info-value">
+                            <strong>John Doe</strong><br>
+                            Silver Honda Accord<br>
+                            Plate: ABC-1234
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <div class="info-label">Known Locations</div>
+                        <div class="location-item">🏠 Home - 123 Main St</div>
+                        <div class="location-item">💼 Workplace - Tech Corp HQ</div>
+                        <div class="location-item">💕 Girlfriend's Apt - Oak St #405</div>
+                        <div class="location-item">🍺 Downtown Bar - 5th Avenue</div>
+                    </div>
+
+                    <div class="info-section">
+                        <div class="info-label">Behavioral Patterns</div>
+                        <div class="pattern-item">
+                            <span class="pattern-day">Mon/Wed</span>
+                            <span>Gym, 6:00 AM</span>
+                        </div>
+                        <div class="pattern-item">
+                            <span class="pattern-day">Tue/Thu</span>
+                            <span>Girlfriend's, 7:00 PM</span>
+                        </div>
+                        <div class="pattern-item">
+                            <span class="pattern-day">Friday</span>
+                            <span>Bar, 8:00 PM</span>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <div class="info-label">Counter-Surveillance</div>
+                        <div class="info-value">
+                            <span style="color: #00ff88;">● Low</span> - No detection
+                        </div>
+                    </div>
+
+                    <div class="info-section" style="margin-top: 30px;">
+                        <div class="info-label">Voice Response Pattern</div>
+                        
+                        <div class="info-box">
+                            <h3>⚡ IMMEDIATE (1-2s)</h3>
+                            <p>Action first - what to do now</p>
+                        </div>
+
+                        <div class="info-box">
+                            <h3>📋 CONTEXT (4-7s)</h3>
+                            <p>Why - brief explanation</p>
+                        </div>
+
+                        <div class="info-box">
+                            <h3>📡 MONITORING</h3>
+                            <p>Ongoing updates as needed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center - Map & AR View -->
+            <div class="map-container">
+                <div class="map-tabs">
+                    <button class="map-tab active" onclick="switchView('map')">📍 Map View</button>
+                    <button class="map-tab" onclick="switchView('ar')">🎯 AR Tracking</button>
+                    <button class="map-tab" onclick="switchView('timeline')">📋 Timeline</button>
+                </div>
+
+                <div class="map-view" id="mapView">
+                    <div id="map"></div>
+                    
+                    <!-- Surveillance Status Panel -->
+                    <div class="status-panel">
+                        <div class="status-item">
+                            <span class="status-label">Distance</span>
+                            <span class="status-value" id="currentDistance">245 ft</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Speed</span>
+                            <span class="status-value" id="currentSpeed">35 mph</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Following</span>
+                            <span class="status-value" style="color: #00ff88;">Optimal</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Location</span>
+                            <span class="status-value">Main St</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ar-view" id="arView">
+                    <div class="ar-overlay">
+                        <div class="ar-vehicle-lock"></div>
+                        <div class="ar-vehicle-info">
+                            <strong>TARGET LOCKED</strong>
+                            Silver Honda Accord<br>
+                            ABC-1234
+                        </div>
+                        <div class="ar-distance-meter">
+                            <div class="ar-distance-value">245</div>
+                            <div class="ar-distance-label">Feet</div>
+                            <div class="ar-distance-status">✓ OPTIMAL DISTANCE</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-panel" id="timelineView">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-time">09:45 AM</div>
+                            <div class="timeline-event">Surveillance Initiated</div>
+                            <div class="timeline-details">Subject departed residence</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-time">09:52 AM</div>
+                            <div class="timeline-event">Route Deviation</div>
+                            <div class="timeline-details">Subject turned off typical route</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-time">10:03 AM</div>
+                            <div class="timeline-event">Location Stop</div>
+                            <div class="timeline-details">Shopping center - 18 min duration</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-time">10:21 AM</div>
+                            <div class="timeline-event">Current Position</div>
+                            <div class="timeline-details">Active surveillance on Main St</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar - Chat -->
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <h2>
+                        <span class="status-indicator"></span>
+                        AI Assistant
+                    </h2>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-content">
+                            <div class="voice-response">
+                                <div class="response-phase immediate">
+                                    <div class="phase-header">
+                                        <span class="phase-icon">⚡</span>
+                                        <span class="phase-label">IMMEDIATE</span>
+                                        <span class="phase-timing">1s</span>
+                                    </div>
+                                    <div class="phase-text">System active. Case #12345 loaded.</div>
+                                </div>
+                                <div class="response-phase brief">
+                                    <div class="phase-header">
+                                        <span class="phase-icon">📋</span>
+                                        <span class="phase-label">CONTEXT</span>
+                                        <span class="phase-timing">3s</span>
+                                    </div>
+                                    <div class="phase-text">All case data integrated. Subject patterns analyzed. Team coordination ready.</div>
+                                </div>
+                                <div class="response-phase continuous">
+                                    <div class="phase-header">
+                                        <span class="phase-icon">📡</span>
+                                        <span class="phase-label">MONITORING</span>
+                                        <span class="phase-timing">ongoing</span>
+                                    </div>
+                                    <div class="phase-text">Real-time surveillance monitoring active... Standing by for tactical guidance...</div>
+                                </div>
+                            </div>
+                            <div class="message-time">09:45 AM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="scenario-buttons">
+                        <button class="scenario-btn" onclick="sendScenario('lost-visual')">Lost Visual</button>
+                        <button class="scenario-btn" onclick="sendScenario('traffic-light')">Traffic Light</button>
+                        <button class="scenario-btn" onclick="sendScenario('shopping-center')">Shopping</button>
+                        <button class="scenario-btn" onclick="sendScenario('evasion')">Evasion</button>
+                        <button class="scenario-btn" onclick="sendScenario('multi-pi')">Multi-PI</button>
+                        <button class="scenario-btn" onclick="sendScenario('distance')">Distance</button>
+                        <button class="scenario-btn" onclick="sendScenario('subject-id')">Subject ID</button>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            class="chat-input" 
+                            id="messageInput"
+                            placeholder="Ask the AI assistant..."
+                            onkeypress="handleKeyPress(event)"
+                        >
+                        <button class="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Voice-optimized scenarios
+        const voiceScenarios = {
+            'lost-visual': {
+                user: "Lost visual on subject at highway merge. What should I do?",
+                immediate: { text: "Girlfriend's apartment, point-eight miles north. Go now.", duration: "2s" },
+                brief: { text: "Tuesday, 7 PM - that's her pattern. I'm routing you and alerting PI-2 to cover the bar as backup.", duration: "5s" },
+                continuous: { text: "ETA four minutes... Routing active... PI-2 acknowledged... Subject's typical visit duration is twenty minutes... I'll alert when you're one minute out.", duration: "ongoing" }
+            },
+            'traffic-light': {
+                user: "Traffic light about to turn red and subject is going through. Should I run it?",
+                immediate: { text: "Negative. Don't run it.", duration: "1s" },
+                brief: { text: "Subject's heading to work based on direction and time. I'm routing you parallel on Oak Street. You'll intercept in six minutes.", duration: "4s" },
+                continuous: { text: "Turn right ahead... Subject maintaining course to workplace... You're on the faster route... ETA five minutes... Closing gap... Three minutes to intercept point.", duration: "ongoing" }
+            },
+            'shopping-center': {
+                user: "Subject just parked at shopping center. Should I go inside or wait in vehicle?",
+                immediate: { text: "Stay with the vehicle. North entrance position.", duration: "2s" },
+                brief: { text: "Four exits - too risky to follow inside. I'm monitoring the vehicle and starting a twenty-minute timer based on patterns. Sending PI-2 to cover the east exit.", duration: "6s" },
+                continuous: { text: "Timer: 18 minutes remaining... Vehicle stationary... No movement detected... 15 minutes... Subject typically shops 15 to 20 minutes... Expected departure: 2:54 PM... Stand by.", duration: "ongoing" }
+            },
+            'evasion': {
+                user: "Subject is speeding up and slowing down erratically, making multiple lane changes. What's happening?",
+                immediate: { text: "Possible counter-surveillance. Fall back now - four car lengths.", duration: "2s" },
+                brief: { text: "Erratic speed and lane changes - classic detection test. I'm bringing PI-2 to lead position. You'll rotate to backup role in 30 seconds.", duration: "5s" },
+                continuous: { text: "Distance good... PI-2 approaching... 45 seconds to handoff... 30 seconds... PI-2 visual confirmed... Execute handoff now... You're backup... Subject behavior continuing... Still monitoring.", duration: "ongoing" }
+            },
+            'multi-pi': {
+                user: "We have two investigators available. Where should PI #2 position for optimal coverage?",
+                immediate: { text: "PI-2: Main and 5th intersection. Lead vehicle rotation.", duration: "2s" },
+                brief: { text: "You maintain current position. PI-2 intercepts in 90 seconds, then takes lead. Radio silence during handoff - I'll coordinate via app.", duration: "5s" },
+                continuous: { text: "PI-2 en route... 60 seconds... Approaching intersection... 30 seconds... Visual on PI-2... Execute handoff now... Switch complete... PI-2 has lead... You're backup... Formation optimal.", duration: "ongoing" }
+            },
+            'distance': {
+                user: "Am I following too close? What's the optimal distance?",
+                immediate: { text: "Two to three car lengths. You're optimal.", duration: "1s" },
+                brief: { text: "Current traffic and speed - your distance is perfect. Subject shows no awareness indicators. Maintain current spacing.", duration: "4s" },
+                continuous: { text: "Still optimal... Subject turning left... Adjust to three cars... Turn complete... Back to two... Distance good... No awareness detected... Looking good.", duration: "ongoing" }
+            },
+            'subject-id': {
+                user: "Someone matching our subject's description just left the apartment building and got into a vehicle. Should I follow or wait? Not 100% sure it's them.",
+                immediate: { text: "Follow. But we need confirmation.", duration: "1s" },
+                brief: { text: "Visual match but multi-unit building. I'm running the plate now and alerting your case manager. Watch for gait and mannerisms from the case file. First stop is your ID opportunity.", duration: "7s" },
+                continuous: { text: "Plate lookup initiated... Case manager notified... Results in 90 seconds... Following distance optimal... Subject unaware... Plate registered to different person, same building... Still could be our subject using someone's vehicle... Approaching first intersection... Next stop is confirmation opportunity... If you lose visual, return to building... Don't commit extensive resources without positive ID.", duration: "ongoing" }
+            }
+        };
+
+        // Initialize Map
+        let map;
+        let subjectMarker;
+        let piMarker;
+        let surveillanceRoute;
+
+        function initMap() {
+            map = L.map('map').setView([40.7589, -73.9851], 14);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            subjectMarker = L.marker([40.7589, -73.9851], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: #ff4444; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+                    iconSize: [16, 16]
+                })
+            }).addTo(map).bindPopup('Subject Vehicle');
+
+            piMarker = L.marker([40.7579, -73.9841], {
+                icon: L.divIcon({
+                    className: 'custom-marker',
+                    html: '<div style="background: #00a4bd; width: 16px; height: 16px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+                    iconSize: [16, 16]
+                })
+            }).addTo(map).bindPopup('Your Position');
+
+            const locations = [
+                { pos: [40.7550, -73.9900], label: '🏠 Home', color: '#8896a8' },
+                { pos: [40.7620, -73.9800], label: '💼 Workplace', color: '#8896a8' },
+                { pos: [40.7600, -73.9850], label: '💕 Girlfriend\'s', color: '#8896a8' },
+                { pos: [40.7530, -73.9920], label: '🍺 Bar', color: '#8896a8' }
+            ];
+
+            locations.forEach(loc => {
+                L.circleMarker(loc.pos, {
+                    radius: 8,
+                    fillColor: loc.color,
+                    fillOpacity: 0.3,
+                    color: loc.color,
+                    weight: 2
+                }).addTo(map).bindPopup(loc.label);
+            });
+
+            surveillanceRoute = L.polyline([
+                [40.7579, -73.9841],
+                [40.7589, -73.9851]
+            ], {
+                color: '#00a4bd',
+                weight: 3,
+                opacity: 0.6,
+                dashArray: '10, 10'
+            }).addTo(map);
+
+            simulateMovement();
+        }
+
+        function simulateMovement() {
+            let step = 0;
+            const steps = 50;
+            
+            setInterval(() => {
+                step = (step + 1) % steps;
+                const progress = step / steps;
+                
+                const subjectLat = 40.7589 + Math.sin(progress * Math.PI * 2) * 0.002;
+                const subjectLng = -73.9851 + Math.cos(progress * Math.PI * 2) * 0.002;
+                subjectMarker.setLatLng([subjectLat, subjectLng]);
+                
+                const piLat = subjectLat - 0.001;
+                const piLng = subjectLng - 0.001;
+                piMarker.setLatLng([piLat, piLng]);
+                
+                surveillanceRoute.setLatLngs([[piLat, piLng], [subjectLat, subjectLng]]);
+                
+                const distance = Math.floor(200 + Math.random() * 100);
+                document.getElementById('currentDistance').textContent = distance + ' ft';
+                document.querySelector('.ar-distance-value').textContent = distance;
+                
+                const speed = Math.floor(30 + Math.random() * 15);
+                document.getElementById('currentSpeed').textContent = speed + ' mph';
+            }, 2000);
+        }
+
+        // Duration timer
+        let startTime = Date.now();
+        setInterval(() => {
+            const elapsed = Date.now() - startTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            document.getElementById('duration').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }, 1000);
+
+        // View switching
+        function switchView(view) {
+            document.querySelectorAll('.map-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('mapView').style.display = view === 'map' ? 'block' : 'none';
+            document.getElementById('arView').className = view === 'ar' ? 'ar-view active' : 'ar-view';
+            document.getElementById('timelineView').className = view === 'timeline' ? 'timeline-panel active' : 'timeline-panel';
+            
+            if (view === 'map' && map) {
+                setTimeout(() => map.invalidateSize(), 100);
+            }
+        }
+
+        // Chat functions
+        function formatTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        function addMessage(text, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            
+            if (isUser) {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">PI</div>
+                    <div class="message-content">
+                        <div class="user-message-box">${text}</div>
+                        <div class="message-time">${formatTime()}</div>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addVoiceResponse(scenario) {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <div class="voice-response">
+                        <div class="response-phase immediate">
+                            <div class="phase-header">
+                                <span class="phase-icon">⚡</span>
+                                <span class="phase-label">IMMEDIATE</span>
+                                <span class="phase-timing">${scenario.immediate.duration}</span>
+                            </div>
+                            <div class="phase-text">${scenario.immediate.text}</div>
+                        </div>
+                        
+                        <div class="response-phase brief">
+                            <div class="phase-header">
+                                <span class="phase-icon">📋</span>
+                                <span class="phase-label">CONTEXT</span>
+                                <span class="phase-timing">${scenario.brief.duration}</span>
+                            </div>
+                            <div class="phase-text">${scenario.brief.text}</div>
+                        </div>
+                        
+                        <div class="response-phase continuous">
+                            <div class="phase-header">
+                                <span class="phase-icon">📡</span>
+                                <span class="phase-label">MONITORING</span>
+                                <span class="phase-timing">${scenario.continuous.duration}</span>
+                            </div>
+                            <div class="phase-text">${scenario.continuous.text}</div>
+                        </div>
+                    </div>
+                    <div class="message-time">${formatTime()}</div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="typing-indicator active">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function sendScenario(scenarioKey) {
+            const scenario = voiceScenarios[scenarioKey];
+            if (scenario) {
+                addMessage(scenario.user, true);
+                
+                showTypingIndicator();
+                
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    addVoiceResponse(scenario);
+                }, 1000);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addMessage(message, true);
+                input.value = '';
+                
+                showTypingIndicator();
+                
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const genericResponse = {
+                        immediate: { text: "Understood. Processing your query.", duration: "1s" },
+                        brief: { text: "In production, I would analyze this using real-time case data and surveillance intelligence. For this demo, please try the pre-configured scenarios.", duration: "4s" },
+                        continuous: { text: "Ready for next query... Standing by...", duration: "ongoing" }
+                    };
+                    addVoiceResponse(genericResponse);
+                }, 1000);
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initMap();
+            console.log('TrackRight v2.5 Complete Demo Loaded');
+        });
+    </script>
+</body>
+</html>
